@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package cart;
+
+service CartService {
+  rpc CreateCart (CreateCartRequest) returns (CartResponse);
+  rpc GetCart (GetCartRequest) returns (CartResponse);
+  rpc GetAllCarts (GetAllCartsRequest) returns (GetAllCartsResponse);
+  rpc UpdateCart (UpdateCartRequest) returns (CartResponse);
+  rpc DeleteCart (DeleteCartRequest) returns (DeleteCartResponse);
+  rpc AddItemToCart (AddItemToCartRequest) returns (CartResponse);
+  rpc RemoveItemFromCart (RemoveItemFromCartRequest) returns (CartResponse);
+}
+
+message CreateCartRequest {
+  string userId = 1;
+}
+
+message GetCartRequest {
+  string id = 1;
+}
+
+message GetAllCartsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string userId = 3;
+}
+
+message UpdateCartRequest {
+  string id = 1;
+  string userId = 2;
+}
+
+message DeleteCartRequest {
+  string id = 1;
+}
+
+message AddItemToCartRequest {
+  string cartId = 1;
+  string productId = 2;
+  int32 quantity = 3;
+}
+
+message RemoveItemFromCartRequest {
+  string cartId = 1;
+  string productId = 2;
+}
+
+message CartItem {
+  string productId = 1;
+  string productName = 2;
+  double price = 3;
+  int32 quantity = 4;
+  double subtotal = 5;
+}
+
+message CartResponse {
+  string id = 1;
+  string userId = 2;
+  repeated CartItem items = 3;
+  double total = 4;
+  string createdAt = 5;
+  string updatedAt = 6;
+}
+
+message GetAllCartsResponse {
+  repeated CartResponse carts = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message DeleteCartResponse {
+  bool success = 1;
+  string message = 2;
+}
+

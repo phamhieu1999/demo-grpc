@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package order;
+
+service OrderService {
+  rpc CreateOrder (CreateOrderRequest) returns (OrderResponse);
+  rpc GetOrder (GetOrderRequest) returns (OrderResponse);
+  rpc GetAllOrders (GetAllOrdersRequest) returns (GetAllOrdersResponse);
+  rpc UpdateOrder (UpdateOrderRequest) returns (OrderResponse);
+  rpc DeleteOrder (DeleteOrderRequest) returns (DeleteOrderResponse);
+  rpc UpdateOrderStatus (UpdateOrderStatusRequest) returns (OrderResponse);
+}
+
+message CreateOrderRequest {
+  string userId = 1;
+  string cartId = 2;
+  string shippingAddress = 3;
+  string paymentMethod = 4;
+}
+
+message GetOrderRequest {
+  string id = 1;
+}
+
+message GetAllOrdersRequest {
+  int32 page = 1;
+  int32 limit = 2;
+  string userId = 3;
+  string status = 4;
+}
+
+message UpdateOrderRequest {
+  string id = 1;
+  string shippingAddress = 2;
+  string paymentMethod = 3;
+}
+
+message DeleteOrderRequest {
+  string id = 1;
+}
+
+message UpdateOrderStatusRequest {
+  string id = 1;
+  string status = 2;
+}
+
+message OrderItem {
+  string productId = 1;
+  string productName = 2;
+  double price = 3;
+  int32 quantity = 4;
+  double subtotal = 5;
+}
+
+message OrderResponse {
+  string id = 1;
+  string userId = 2;
+  string cartId = 3;
+  repeated OrderItem items = 4;
+  double subtotal = 5;
+  double shippingFee = 6;
+  double total = 7;
+  string status = 8;
+  string shippingAddress = 9;
+  string paymentMethod = 10;
+  string createdAt = 11;
+  string updatedAt = 12;
+}
+
+message GetAllOrdersResponse {
+  repeated OrderResponse orders = 1;
+  int32 total = 2;
+  int32 page = 3;
+  int32 limit = 4;
+}
+
+message DeleteOrderResponse {
+  bool success = 1;
+  string message = 2;
+}
+

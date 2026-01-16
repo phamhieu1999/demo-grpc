@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: demo-grpc-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: demo-grpc
+    volumes:
+      - mongodb_data:/data/db
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.user
+    container_name: user-service
+    ports:
+      - "5001:5001"
+    environment:
+      - USER_SERVICE_URL=0.0.0.0:5001
+      - USER_MONGODB_URI=mongodb://mongodb:27017/user-service
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+  product-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.product
+    container_name: product-service
+    ports:
+      - "5002:5002"
+    environment:
+      - PRODUCT_SERVICE_URL=0.0.0.0:5002
+      - PRODUCT_MONGODB_URI=mongodb://mongodb:27017/product-service
+      - USER_SERVICE_URL=user-service:5001
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+      - user-service
+    restart: unless-stopped
+    networks:
+      - microservices-network
+
+networks:
+  microservices-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+
